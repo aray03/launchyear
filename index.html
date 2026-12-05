@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northern Utah SWE Targets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working job-search tracker, plain and exact, like a newspaper graphics desk.
+   IDEA: the I-15 corridor as a route map, Logan down to Salt Lake, each employer a stop.
+   PICTURE: a horizontal route strip with stations sized by employer count; tap a stop to filter.
+   COLOUR and TYPE: deep sea #0a2540 band, sky #8fd3ff, white, signal pink #ff5c8a for "high"; Hanken Grotesk.
+   LAYOUT: title + route strip band, tally + controls row, employer rows (grid), sources at the end. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1626);--ink:light-dark(#0e1a2b,#e8eef6);--mut:light-dark(#566477,#9fb0c4);--line:light-dark(#dfe5ee,#22344c);--card:light-dark(#f6f8fb,#102037);--sea:#0a2540;--sky:#8fd3ff;--pink:#ff5c8a;--skyink:light-dark(#0b5e8f,#8fd3ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+a{color:var(--skyink)}
+.hero{background:var(--sea);color:#fff}
+.hero h1{font-weight:300;font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 12px;text-wrap:balance}
+.hero p{margin:0;max-width:68ch;color:#cfe3f5}
+.fig{position:relative;min-height:170px;margin-top:28px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig g.stop{cursor:pointer}.fig g.stop:focus{outline:none}.fig g.stop:focus circle.o{stroke:#fff;stroke-width:3}
+.tally{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:baseline;padding-block:20px;border-bottom:1px solid var(--line)}
+.tally b{font-size:28px;font-weight:600;margin-right:6px}.tally span{color:var(--mut)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:16px}
+input,select,textarea,button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 12px}
+input[type=search]{flex:1 1 220px}
+button{cursor:pointer;background:var(--sea);color:#fff;border-color:var(--sea)}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.sync{color:var(--mut);font-size:14px;margin-left:auto}
+.row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) minmax(0,1.2fr) minmax(0,1.1fr);gap:20px;padding:22px 0;border-bottom:1px solid var(--line)}
+.head{padding:10px 0;font-size:14px;color:var(--mut);font-weight:600}
+.row h3{margin:0;font-size:20px;line-height:1.2}
+.meta{color:var(--mut);font-size:14px;margin-top:4px}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;background:var(--card);border:1px solid var(--line);margin:6px 6px 0 0}
+.tag.c{border-color:var(--pink)}
+.row p{margin:0 0 8px}.lbl{font-weight:600}
+.pay{font-size:15px}.pay li{margin-bottom:4px}.pay ul{margin:0;padding-left:18px}
+.src{font-size:13px;margin-top:8px;color:var(--mut)}.src a{margin-right:8px;white-space:nowrap}
+.mine select{width:100%;margin-bottom:8px}
+.mine textarea{width:100%;min-height:96px;resize:vertical}
+.row[data-i=high]{box-shadow:inset 4px 0 0 var(--pink);padding-left:14px}
+.row[data-i=medium]{box-shadow:inset 4px 0 0 var(--sky);padding-left:14px}
+.row[data-i=low]{box-shadow:inset 4px 0 0 var(--mut);padding-left:14px}
+.empty{padding:40px 0;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);max-width:80ch}
+#sources ol{padding-left:22px;font-size:14px;columns:2 380px;column-gap:40px}#sources li{break-inside:avoid;margin-bottom:6px;overflow-wrap:anywhere}
+#copyBox{width:100%;min-height:140px;margin-top:10px;display:none}
+@media(max-width:900px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.head{display:none}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.sync{margin-left:0;width:100%}}
+@media(prefers-reduced-motion:no-preference){.fig circle.o{transition:r .25s}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+  <h1>16 places to start a software career between Logan and Salt Lake</h1>
+  <p>Employers with software engineering roles and a local office along the I-15 corridor, from Cache Valley down to Salt Lake City. Rate each one and jot questions; your marks stay in your own browser, so anyone visiting gets a blank copy. Tap a stop on the route to filter.</p>
+  <div class="fig" id="fig"><svg id="map" role="img" aria-label="Route map of employers by city, north to south"></svg></div>
+</div></header>
+
+<main class="wrap" style="padding:0 max(5vw,16px)">
+  <div class="tally" id="tally"></div>
+  <div class="ctl">
+    <input type="search" id="q" placeholder="Search company, skill, city…" aria-label="Search">
+    <select id="fInt" aria-label="Filter by interest"><option value="">All interest levels</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option><option value="none">Not rated yet</option></select>
+    <select id="fClr" aria-label="Filter by clearance"><option value="">Any clearance</option><option value="no">No clearance needed</option><option value="yes">Clearance / U.S. citizen</option></select>
+    <select id="sort" aria-label="Sort"><option value="route">Sort: north to south</option><option value="interest">Sort: my interest</option><option value="name">Sort: A to Z</option></select>
+    <button class="ghost" id="reset">Show all</button>
+    <button id="copy">Copy my list</button>
+    <span class="sync" id="sync">Saved in this browser</span>
+  </div>
+  <textarea id="copyBox" readonly aria-label="Your list as tab-separated text"></textarea>
+  <div class="row head"><div>Employer</div><div>What they do and the role</div><div>Size and pay</div><div>My interest and notes</div></div>
+  <div id="list"></div>
+
+  <section class="band" style="padding-inline:0">
+    <h2>How to read the pay figures</h2>
+    <p class="note">Ranges come from job postings where possible, and otherwise from salary sites (Levels.fyi, Payscale, Zippia), which rest on small self-reported samples. Intern rates are hourly; full-time figures are annual base. For local context, ZipRecruiter puts the average computer science intern in Logan at about $18.90/hr, and entry-level software engineers in Utah at about $95,000 a year. Defense employers (Northrop, Hill AFB, Lockheed, Boeing, BAE, KIHOMAC, SDL, L3Harris) usually require U.S. citizenship and the ability to get a security clearance. Information gathered December 2026; postings close and reopen often, so check Handshake and each careers page.</p>
+  </section>
+
+  <section id="sources" class="band" style="padding-inline:0;border-top:1px solid var(--line)">
+    <h2>Sources</h2>
+    <ol id="srcList"></ol>
+  </section>
+</main>
+
+<script>
+{
+const S={
+sdlA:["Simplify: SDL Software Engineering Assistant Intern (Oct 2026)","https://simplify.jobs/p/7f872990-d646-4fec-801c-59fd426c8202"],
+sdlB:["Monster: SDL Student Software Engineer Assistant","https://www.monster.com/job-openings/student-software-engineer-assistant-north-logan-ut--875fe6cc-45f4-47b4-89cd-30f6fd309e9d"],
+sdlC:["Levels.fyi: SDL Software Engineer Intern pay","https://www.levels.fyi/internships/Space-Dynamics-Lab/Software-Engineer-Intern/"],
+sdlD:["Wellfound: SDL Software Engineer ($63k–$120k)","https://wellfound.com/jobs/5097992-software-engineer"],
+sdlE:["Revelio Labs: SDL headcount","https://www.reveliolabs.com/companies/space-dynamics-laboratory/employees"],
+sdlF:["SDL: Software Engineer Intern posting","https://spacedynamicslaboratory.applytojob.com/apply/tS6hc3DoD9/Software-Engineer-Intern"],
+usuA:["USU careers: Software Engineer – Space Systems Development","https://careers-usu.icims.com/jobs/9757/software-engineer---space-systems-development/job"],
+usuB:["USU careers: ServiceNow Junior Developer","https://careers-usu.icims.com/jobs/9751/servicenow-junior-developer/job"],
+usuC:["USU Today: IT student employees prepare for tech careers","https://www.usu.edu/today/story/usu-it-student-employees-prepare-for-careers-in-technology-world"],
+ifA:["Revelio Labs: iFIT headcount","https://www.reveliolabs.com/companies/ifit/employees"],
+ifB:["Levels.fyi: iFIT software engineer pay","https://www.levels.fyi/ca-es/companies/ifit/salaries/software-engineer"],
+ifC:["Weekday: iFIT Full Stack Development Intern","https://jobs.weekday.works/ifit-full-stack-development-intern"],
+ifD:["Zippia: iFIT salaries in Logan","https://www.zippia.com/icon-health-and-fitness-careers-26972/salary/logan-ut"],
+csA:["Handshake: Campbell Scientific Software Intern","https://app.joinhandshake.com/jobs/9891386/share_preview"],
+csB:["ZipRecruiter: computer science internships in Logan","https://www.ziprecruiter.com/Jobs/Computer-Science-Internship/-in-Logan,UT"],
+csC:["Campbell Scientific: careers","https://us.campbellsci.com/careers"],
+csD:["Payscale: Campbell Scientific salaries, Logan","https://www.payscale.com/research/US/Employer=Campbell_Scientific/City/Logan-UT"],
+csE:["Campbell Scientific economic development summit deck (headcount)","https://www.slideshare.net/slideshow/campbell-scientific-cv-economic-development-summit/141631761"],
+cnA:["Built In: Conservice Software Engineer II ($80k–$96k)","https://builtin.com/job/software-engineer-ii/8292701"],
+cnB:["LeadIQ: Conservice employee count","https://leadiq.com/c/conservice/5a1d882b240000240061f4d0/employee-directory"],
+asA:["Dice: ASI AI Software Engineer I ($68k–$117k)","https://www.dice.com/job-detail/e67ef3f3-e262-4ba5-9253-fe9eeb28a7bd"],
+asB:["Levels.fyi: Autonomous Solutions software engineer pay","https://levels.fyi/companies/autonomous-solutions/salaries/software-engineer"],
+asC:["Career.com: ASI Mobius Software Engineer I","https://career.com/job/autonomous-solutions/mobius-software-engineer-i/j202504101001480669805"],
+juA:["Wellfound: Juniper Systems Embedded Systems Engineer","https://wellfound.com/jobs/4845426-embedded-systems-engineer"],
+juB:["Juniper Systems: careers","https://www.junipersys.com/company/careers"],
+juC:["Handshake: Juniper Systems employer page","https://app.joinhandshake.com/employers/juniper-systems-inc-177453"],
+cyA:["ZipRecruiter: computer engineering intern jobs in Logan (Cytiva listings)","https://www.ziprecruiter.com/Jobs/Computer-Engineering-Intern/-in-Logan,UT"],
+cyB:["Built In: Cytiva Manufacturing Project Engineer Intern, Logan","https://builtin.com/job/manufacturing-project-engineer-intern/8335653"],
+ngA:["ClearanceJobs: Northrop 2026 DevOps Software Engineering Intern, Roy","https://www.clearancejobs.com/jobs/8698833/2026-devops-software-engineering-intern-roy-ut"],
+ngB:["The Muse: Northrop 2026 Associate Software Engineer, Roy","https://www.themuse.com/jobs/northropgrumman/2026-associate-software-engineer-2026-software-engineer-roy-ut-5c1184"],
+ngC:["The Defense Post: Northrop Sentinel campus, 11,000+ Utah employees","https://thedefensepost.com/2026/07/15/us-sentinel-campus-northrop/"],
+hiA:["Hill AFB: 309th SWEG opens new workforce development facilities","https://www.hill.af.mil/News/Article-Display/Article/4136471/309th-sweg-celebrates-new-workforce-development-facilities"],
+hiB:["Handshake: Hill AFB SODO employer page","https://app.joinhandshake.com/employers/hill-afb-sodo-64724"],
+hiC:["OPM: 2026 GS pay table, Rest of U.S.","https://www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/salary-tables/26Tables/html/RUS.aspx"],
+hiD:["Arizona career portal: Hill & Peterson AFB civilian engineering (GS-7 entry)","https://career.arizona.edu/jobs/hill-peterson-afb-civilian-engineering-fall-2023-hill-afb-peterson-afb-career-portal/"],
+lmA:["Wellfound: Lockheed Martin Software Engineer Intern","https://wellfound.com/jobs/5090185-software-engineer-intern"],
+lmB:["Wellfound: Lockheed Martin Systems Engineering Intern, Layton","https://wellfound.com/jobs/5101610-systems-engineering-intern"],
+lmC:["Dice: Lockheed Software Engineer – Avionics Test Stands, Clearfield","https://www.dice.com/job-detail/8e240492-84e3-40ba-811c-b8d12ce8d6aa"],
+lmD:["Zippia: Lockheed Martin salaries in Utah","https://www.zippia.com/lockheed-martin-careers-6899/salary/utah"],
+boA:["Built In: Boeing Associate Software Engineer, Hill AFB","https://builtin.com/job/associate-software-engineer/8156440"],
+boB:["Boeing: ICBM Minuteman Flight Control Systems Engineer, Hill AFB","https://jobs.boeing.com/job/hill-air-force-base/icbm-minuteman-flight-control-systems-engineer-associate-or-mid-level/185/101091403504"],
+baA:["Career.io: BAE Systems Technical Intern, Hill AFB","https://career.io/job/technical-intern-3-hill-afb-bae-systems-b435900b5c681c6545d6bb0f8e43aa62"],
+baB:["Built In: BAE Junior Sentinel Software Engineer","https://builtin.com/job/junior-sentinel-software-engineer/3243554"],
+baC:["Built In: BAE Sentinel Systems Engineering Intern","https://builtin.com/job/sentinel-systems-engineering-intern/8079165"],
+kiA:["Jobs by Aro: KIHOMAC Junior Computer Engineer, Layton","https://jointaro.com/jobs/kihomac/junior-computer-engineer"],
+kiB:["Levels.fyi: KIHOMAC salaries","https://www.levels.fyi/companies/kihomac/salaries"],
+kiC:["Payscale: early-career software engineer pay, Layton","https://www.payscale.com/research/US/Job=Software_Engineer/Salary/f93b0a5a/Early-Career-Layton-UT"],
+afA:["America First CU careers: QA Testing Specialist I","https://careers-americafirst.icims.com/jobs/19598/qa-testing-specialist-i/job"],
+afB:["JobzMall: America First CU Software Developer","https://www.jobzmall.com/america-first-credit-union/job/software-developer-40"],
+afC:["Comparably: America First CU salaries","https://www.comparably.com/companies/america-first-credit-union/salaries"],
+l3A:["L3Harris: Intern D, Software Eng – Salt Lake City","https://careers.l3harris.com/en/job/salt-lake-city/intern-d-software-eng-salt-lake-city-ut/4832/74733863664"],
+l3B:["L3Harris: Associate, Software Engineering – Salt Lake City","https://careers.l3harris.com/en/job/salt-lake-city/associate-software-engineering/4832/99801423984"],
+l3C:["Levels.fyi: L3Harris software engineer pay, Salt Lake area","https://www.levels.fyi/companies/l3harris/salaries/software-engineer/locations/salt-lake-city-greater-area"],
+gA:["ZipRecruiter: entry-level software engineer salary in Utah","https://www.ziprecruiter.com/Salaries/Entry-Level-Software-Engineer-Salary--in-Utah"]
+};
+const STOPS=[["logan","Logan area"],["ogden","Ogden / Roy"],["hill","Hill AFB / Layton"],["slc","Salt Lake City"]];
+const C=[
+{id:"sdl",n:"Space Dynamics Laboratory",city:"North Logan",st:"logan",clr:1,size:"About 1,200–1,400 employees",
+ does:"Utah State University's research lab for the Department of Defense and NASA: satellite instruments, sensors, and intelligence/surveillance systems.",
+ role:"Student software assistant jobs (15–20 hrs/week in school, up to 40 in summer) and summer software interns; full-time engineers write flight, ground and data-processing software, much of it in C++ and Python. Hires many USU students directly.",
+ pay:["Student software assistant: $13.25–$16.50/hr","Summer intern: about $25/hr (one self-reported 2021 figure)","Full-time software engineer: $63k–$120k"],
+ src:["sdlA","sdlF","sdlB","sdlC","sdlD","sdlE"]},
+{id:"usu",n:"Utah State University (IT and research)",city:"Logan",st:"logan",clr:0,size:"Large public university",
+ does:"Your own campus: central IT, colleges and research groups hire student and staff developers.",
+ role:"Part-time student developer jobs (space systems software, web/UX, ServiceNow and Salesforce development) that fit around classes; good first resume line.",
+ pay:["Student software engineer (space systems): $16/hr, up to 30 hrs/week","Other student IT roles: roughly $13–$18/hr"],
+ src:["usuA","usuB","usuC"]},
+{id:"ifit",n:"iFIT",city:"Logan (headquarters)",st:"logan",clr:0,size:"About 1,800 employees",
+ does:"Connected fitness: the iFIT training app and NordicTrack and ProForm equipment.",
+ role:"Product software: full-stack web, Android and iOS apps, QA, machine learning for workouts. Interns in full-stack development, Android CI/CD and QA web testing.",
+ pay:["Intern pay: not published","Engineering average in Logan: about $61k (Zippia)","ML engineer (mid-level): about $160k total (Levels.fyi)"],
+ src:["ifC","ifD","ifB","ifA"]},
+{id:"cs",n:"Campbell Scientific",city:"Logan",st:"logan",clr:0,size:"About 750 worldwide; about 300 in Logan (older figure)",
+ does:"Dataloggers and environmental measurement systems for weather, water, soil and research stations.",
+ role:"Software intern role posted on Handshake; full-time work spans embedded firmware on dataloggers, desktop software and cloud data tools.",
+ pay:["Software intern: listed as \"industry competitive\" (rate behind Handshake login)","Other Campbell interns in Logan: $13–$17.50/hr","Company average, all roles: about $74k"],
+ src:["csA","csB","csC","csD","csE"]},
+{id:"cn",n:"Conservice",city:"River Heights / Logan",st:"logan",clr:0,size:"About 1,300–1,900 employees",
+ does:"Utility billing and management for apartment and property-management companies.",
+ role:"Web and back-end engineers building billing and data-processing systems; mid-level openings are common, so ask about new-grad hiring.",
+ pay:["Software Engineer II: $80k–$96k","Intern pay: not found"],
+ src:["cnA","cnB"]},
+{id:"asi",n:"Autonomous Solutions (ASI)",city:"Petersboro / Mendon",st:"logan",clr:0,size:"Not confirmed",
+ does:"Robotics and autonomy software for mining, agriculture and vehicle testing, including its Mobius command-and-control platform.",
+ role:"Entry-level AI software engineer and Mobius software engineer roles; embedded C++, path planning and perception. Good fit if you like robotics.",
+ pay:["AI Software Engineer I: $68k–$117k","Company median, software engineers: about $107k (Levels.fyi)","Intern pay: not found"],
+ src:["asA","asC","asB"]},
+{id:"jun",n:"Juniper Systems",city:"Logan",st:"logan",clr:0,size:"Not confirmed",
+ does:"Rugged handheld computers, GNSS receivers and field data collectors for agriculture and surveying.",
+ role:"Embedded systems and firmware engineering, plus a manufacturing software engineer role; engineering internships posted on Handshake.",
+ pay:["Not published; ask in interviews"],
+ src:["juA","juB","juC"]},
+{id:"cyt",n:"Cytiva (Danaher)",city:"Logan",st:"logan",clr:0,size:"Large global company; Logan site size not confirmed",
+ does:"Bioprocessing: manufactures single-use bags and systems used to make medicines.",
+ role:"Less pure software: automation engineering, data analytics and manufacturing internships with scripting and process automation. Worth it if you like data or industrial software.",
+ pay:["Logan intern listing: $13–$17.25/hr"],
+ src:["cyA","cyB"]},
+{id:"ng",n:"Northrop Grumman",city:"Roy",st:"ogden",clr:1,size:"More than 11,000 employees in Utah",
+ does:"Defense contractor; Roy is the hub for the Sentinel ICBM program, with a new campus under construction.",
+ role:"Summer interns in DevOps and software engineering; new grads hired as Associate Software Engineer. Embedded, DevSecOps and test software.",
+ pay:["Intern (bachelor's): $22.25–$27.25/hr","Associate Software Engineer: $63.9k–$95.9k","Software Engineer: $77.2k–$115.8k"],
+ src:["ngA","ngB","ngC"]},
+{id:"hill",n:"Hill AFB – 309th Software Engineering Group",city:"Hill Air Force Base",st:"hill",clr:1,size:"Several squadrons; new-hire office alone sized for about 125",
+ does:"U.S. Air Force civilian software engineers who maintain software for aircraft and missiles such as the F-35, F-16 and ICBMs.",
+ role:"Civilian computer scientist and engineer jobs on the federal GS scale; new hires start in a development office (SODO) while clearances process. Recruits on Handshake.",
+ pay:["Federal GS pay; entry is usually GS-5 to GS-9","2026 GS-7 step 1 (Rest of U.S. table): $50,460","Older Hill portal: bachelor's with GPA over 2.95 started at GS-7"],
+ src:["hiB","hiA","hiC","hiD"]},
+{id:"lm",n:"Lockheed Martin",city:"Clearfield / Layton",st:"hill",clr:1,size:"Very large; Utah sites support Hill AFB aircraft",
+ does:"Aerospace and defense; the Utah sites support F-35, F-16 and other aircraft sustainment.",
+ role:"Software engineer interns and avionics test-stand developers (Linux, C/C++) in Clearfield.",
+ pay:["Software engineer intern: $22.66–$31.67/hr (posting, location not stated)","Systems engineering intern, Layton: $20.14–$28.15/hr","Utah average, all roles: about $67k"],
+ src:["lmA","lmB","lmC","lmD"]},
+{id:"bo",n:"Boeing",city:"Hill AFB",st:"hill",clr:1,size:"Very large; Hill team supports Minuteman III",
+ does:"Aerospace; the Hill team sustains the Minuteman III ICBM and strategic deterrence systems.",
+ role:"Associate Software Engineer on ICBM programs; associate-level systems and controls engineering.",
+ pay:["Associate Software Engineer: $99k–$135k (Built In listing)","Associate engineering roles on Boeing's site: $76.5k–$103.5k"],
+ src:["boA","boB"]},
+{id:"bae",n:"BAE Systems",city:"Hill AFB / Ogden",st:"hill",clr:1,size:"Very large defense contractor",
+ does:"Defense contractor working on Sentinel and Air Force programs at Hill.",
+ role:"Technical interns and junior Sentinel software engineers.",
+ pay:["Technical intern at Hill: $40,973–$55,342 annualized","Junior software engineer: $50,580–$85,950"],
+ src:["baA","baB","baC"]},
+{id:"ki",n:"KIHOMAC",city:"Layton",st:"hill",clr:1,size:"Mid-size; exact count not confirmed",
+ does:"Aerospace engineering and sustainment contractor for the Air Force.",
+ role:"Junior computer engineer / software roles on its Integrated Solutions Group team in Layton.",
+ pay:["Software engineer median: about $74k–$92k (Levels.fyi)","Early-career software engineer, Layton: $61k–$123k (Payscale)"],
+ src:["kiA","kiB","kiC"]},
+{id:"af",n:"America First Credit Union",city:"Riverdale (headquarters)",st:"ogden",clr:0,size:"Large regional credit union; count not confirmed",
+ does:"One of Utah's largest credit unions; banking apps and internal systems are built in-house.",
+ role:"Software developers, QA testing specialists and data engineers. A non-defense option near Ogden.",
+ pay:["Developer: about $80k (Comparably, small sample)","Intern pay: not found"],
+ src:["afB","afA","afC"]},
+{id:"l3",n:"L3Harris",city:"Salt Lake City",st:"slc",clr:1,size:"Very large; major Salt Lake site",
+ does:"Defense communications: tactical data links and secure networks.",
+ role:"Software engineering interns and associate software engineers; embedded and real-time systems. About an hour from Ogden.",
+ pay:["Intern pay for Utah: not published","Software engineer median: about $115k total (Levels.fyi)"],
+ src:["l3A","l3B","l3C"]}
+];
+const ORDER=["high","medium","low",""];
+const LS="launchyear-v1";
+let marks={};try{marks=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}
+let stop="";
+const $=s=>document.querySelector(s),list=$("#list"),sync=$("#sync");
+const srcIdx={};Object.keys(S).forEach((k,i)=>srcIdx[k]=i+1);
+$("#srcList").innerHTML=Object.keys(S).map(k=>`<li id="s${srcIdx[k]}"><a href="${S[k][1]}">${S[k][0]}</a></li>`).join("");
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const stopName=id=>STOPS.find(s=>s[0]===id)[1];
+
+function view(){
+  const q=$("#q").value.trim().toLowerCase(),fi=$("#fInt").value,fc=$("#fClr").value,so=$("#sort").value;
+  let r=C.filter(c=>{const m=(marks[c.id]||{}).i||"";
+    if(stop&&c.st!==stop)return false;
+    if(fi&&(fi==="none"?m!=="":m!==fi))return false;
+    if(fc&&(fc==="yes")!==!!c.clr)return false;
+    if(q&&!(c.n+" "+c.city+" "+c.does+" "+c.role+" "+((marks[c.id]||{}).n||"")).toLowerCase().includes(q))return false;
+    return true});
+  if(so==="name")r.sort((a,b)=>a.n.localeCompare(b.n));
+  if(so==="interest")r.sort((a,b)=>ORDER.indexOf((marks[a.id]||{}).i||"")-ORDER.indexOf((marks[b.id]||{}).i||""));
+  list.innerHTML=r.length?r.map(c=>{const m=marks[c.id]||{};return `<div class="row" data-id="${c.id}" data-i="${m.i||""}">
+    <div><h3>${esc(c.n)}</h3><div class="meta">${esc(c.city)} · ${stopName(c.st)}</div>
+      <span class="tag${c.clr?" c":""}">${c.clr?"Clearance / U.S. citizen":"No clearance"}</span></div>
+    <div><p><span class="lbl">What they do.</span> ${esc(c.does)}</p><p><span class="lbl">The role.</span> ${esc(c.role)}</p></div>
+    <div class="pay"><div class="meta" style="margin:0 0 6px">${esc(c.size)}</div><ul>${c.pay.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>
+      <div class="src">Sources: ${c.src.map(k=>`<a href="${S[k][1]}" title="${esc(S[k][0])}">[${srcIdx[k]}]</a>`).join("")}</div></div>
+    <div class="mine"><select aria-label="Interest in ${esc(c.n)}" data-k="i"><option value="">Interest: not rated</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select>
+      <textarea data-k="n" aria-label="Notes on ${esc(c.n)}" placeholder="Questions, contacts, deadlines…"></textarea></div></div>`}).join(""):`<div class="empty">No employers match. <button class="ghost" onclick="document.getElementById('reset').click()">Show all</button></div>`;
+  list.querySelectorAll(".row[data-id]").forEach(row=>{const m=marks[row.dataset.id]||{};row.querySelector("select").value=m.i||"";row.querySelector("textarea").value=m.n||""});
+  tally();draw();
+}
+function tally(){const n=k=>C.filter(c=>((marks[c.id]||{}).i||"")===k).length;
+  $("#tally").innerHTML=`<div><b>${C.length}</b><span>employers</span></div><div><b style="color:var(--pink)">${n("high")}</b><span>high</span></div><div><b style="color:var(--skyink)">${n("medium")}</b><span>medium</span></div><div><b>${n("low")}</b><span>low</span></div><div><b>${n("")}</b><span>not rated</span></div><div><b>${C.filter(c=>!c.clr).length}</b><span>need no clearance</span></div>`}
+const svg=$("#map");
+function draw(){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const small=W<520,pad=small?36:70,y=H*0.42;
+  const x=i=>pad+i*(W-2*pad)/(STOPS.length-1);
+  let h=`<line x1="${pad}" y1="${y}" x2="${W-pad}" y2="${y}" stroke="#8fd3ff" stroke-width="6" stroke-linecap="round"/><text x="${pad}" y="${y-44}" fill="#8fd3ff" font-size="13">North</text><text x="${W-pad}" y="${y-44}" fill="#8fd3ff" font-size="13" text-anchor="end">South · I-15</text>`;
+  STOPS.forEach(([id,name],i)=>{const cnt=C.filter(c=>c.st===id).length,hi=C.filter(c=>c.st===id&&(marks[c.id]||{}).i==="high").length,r=10+cnt*2.6,on=stop===id,dim=stop&&!on;
+    h+=`<g class="stop" tabindex="0" role="button" aria-pressed="${on}" aria-label="${name}: ${cnt} employers" data-s="${id}" opacity="${dim?0.45:1}">
+    <circle class="o" cx="${x(i)}" cy="${y}" r="${r}" fill="${on?"#ff5c8a":"#0a2540"}" stroke="#8fd3ff" stroke-width="4"/>
+    <text x="${x(i)}" y="${y+5}" fill="#fff" font-size="15" font-weight="700" text-anchor="middle">${cnt}</text>
+    <text x="${x(i)}" y="${y+r+24}" fill="#fff" font-size="${small?13:15}" text-anchor="middle">${small?name.split(" ")[0]:name}</text>
+    ${hi?`<text x="${x(i)}" y="${y+r+42}" fill="#ff5c8a" font-size="13" text-anchor="middle">${hi} high</text>`:""}</g>`});
+  svg.innerHTML=h;}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+svg.addEventListener("click",e=>{const g=e.target.closest(".stop");if(!g)return;stop=stop===g.dataset.s?"":g.dataset.s;view()});
+svg.addEventListener("keydown",e=>{const g=e.target.closest(".stop");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();stop=stop===g.dataset.s?"":g.dataset.s;view();setTimeout(()=>{const n=svg.querySelector(`[data-s="${g.dataset.s}"]`);n&&n.focus()})}});
+
+function persist(){try{localStorage.setItem(LS,JSON.stringify(marks));sync.textContent="Saved in this browser"}catch(e){sync.textContent="Can't save in this browser; use Copy my list"}}
+list.addEventListener("change",e=>{const row=e.target.closest(".row[data-id]");if(!row||e.target.dataset.k!=="i")return;
+  const id=row.dataset.id;marks[id]={...(marks[id]||{}),i:e.target.value};row.dataset.i=e.target.value;tally();draw();persist()});
+list.addEventListener("input",e=>{const row=e.target.closest(".row[data-id]");if(!row||e.target.dataset.k!=="n")return;
+  const id=row.dataset.id;marks[id]={...(marks[id]||{}),n:e.target.value};persist()});
+["#q","#fInt","#fClr","#sort"].forEach(s=>$(s).addEventListener("input",view));
+$("#reset").addEventListener("click",()=>{stop="";$("#q").value="";$("#fInt").value="";$("#fClr").value="";view()});
+$("#copy").addEventListener("click",async()=>{const t=["Company\tCity\tInterest\tNotes"].concat(C.map(c=>{const m=marks[c.id]||{};return [c.n,c.city,m.i||"",(m.n||"").replace(/\s+/g," ")].join("\t")})).join("\n");
+  const box=$("#copyBox");try{await navigator.clipboard.writeText(t);$("#copy").textContent="Copied";setTimeout(()=>$("#copy").textContent="Copy my list",1600)}catch(e){box.style.display="block";box.value=t;box.select()}});
+
+view();
+}
+</script>
+</body>
+</html>
